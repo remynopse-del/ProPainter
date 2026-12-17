@@ -1,3 +1,16 @@
+---
+title: ProPainter Video Inpainting
+emoji: 🎨
+colorFrom: blue
+colorTo: purple
+sdk: gradio
+sdk_version: 6.9.0
+python_version: 3.11
+app_file: web-demos/hugging_face/app.py
+zero_gpu: true
+pinned: false
+---
+
 <div align="center">
 
 <div class="logo">
