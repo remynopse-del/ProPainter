@@ -9,7 +9,6 @@ from PIL import Image
 from tqdm import tqdm
 
 import torch
-import torchvision
 
 from model.modules.flow_comp_raft import RAFT_bi
 from model.recurrent_flow_completion import RecurrentFlowCompleteNet
