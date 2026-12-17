@@ -48,20 +48,38 @@ def resize_frames(frames, size=None):
 #  read frames from video
 def read_frame_from_videos(frame_root):
     if frame_root.endswith(('mp4', 'mov', 'avi', 'MP4', 'MOV', 'AVI')): # input video path
-        video_name = os.path.basename(frame_root)[:-4]
-        vframes, aframes, info = torchvision.io.read_video(filename=frame_root, pts_unit='sec') # RGB
-        frames = list(vframes.numpy())
-        frames = [Image.fromarray(f) for f in frames]
-        fps = info['video_fps']
+        video_name = os.path.splitext(os.path.basename(frame_root))[0]
+        # Use OpenCV instead of torchvision.io.read_video. Some Colab
+        # torchvision builds omit the optional video IO extension.
+        cap = cv2.VideoCapture(frame_root)
+        if not cap.isOpened():
+            raise RuntimeError(f"OpenCV could not open input video: {frame_root}")
+        fps = cap.get(cv2.CAP_PROP_FPS)
+        if not fps or fps <= 0:
+            fps = 30.0
+        frames = []
+        while True:
+            ok, frame = cap.read()
+            if not ok:
+                break
+            frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+            frames.append(Image.fromarray(frame))
+        cap.release()
+        if not frames:
+            raise RuntimeError(f"No frames could be decoded from input video: {frame_root}")
     else:
         video_name = os.path.basename(frame_root)
         frames = []
         fr_lst = sorted(os.listdir(frame_root))
         for fr in fr_lst:
             frame = cv2.imread(os.path.join(frame_root, fr))
+            if frame is None:
+                continue
             frame = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
             frames.append(frame)
         fps = None
+        if not frames:
+            raise RuntimeError(f"No readable image frames found in folder: {frame_root}")
     size = frames[0].size
 
     return frames, fps, size, video_name
